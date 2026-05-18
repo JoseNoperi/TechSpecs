@@ -1,33 +1,48 @@
 package com.noperi.techspecs.ui.screens.home
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.noperi.techspecs.ui.screens.ClimaViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(onNavigateToDetail: () -> Unit) {
+fun HomeScreen(
+    onNavigateToDetail: () -> Unit,
+    viewModel: ClimaViewModel
+) {
+    // Leemos los datos de la base de datos
+    val ciudades by viewModel.ciudadesGuardadas.collectAsState()
+
+    // Tomamos la ciudad más reciente que guardaste
+    val ultimaCiudad = ciudades.lastOrNull()
+
+    // Si hay una ciudad guardada, separamos sus datos. Si la BD está vacía, mostramos Hermosillo por defecto.
+    val partes = ultimaCiudad?.name?.split("|")
+    val nombreCiudad = partes?.getOrNull(0) ?: "Hermosillo"
+    val temperatura = partes?.getOrNull(1)?.replace("°C", "°") ?: "32°"
+    val estadoClima = ultimaCiudad?.description ?: "Soleado"
+
+    val degradadoCielo = Brush.verticalGradient(
+        colors = listOf(Color(0xFF1E88E5), Color(0xFF64B5F6))
+    )
+
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Clima Actual", color = MaterialTheme.colorScheme.onPrimary) },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primary)
-            )
-        },
         bottomBar = {
-            // Menú de navegación inferior
-            BottomAppBar(containerColor = MaterialTheme.colorScheme.surface) {
+            BottomAppBar(containerColor = Color.White) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                     TextButton(onClick = { }) {
-                        Text("ACTUAL", fontWeight = FontWeight.Bold)
+                        Text("ACTUAL", fontWeight = FontWeight.Bold, color = Color(0xFF1E88E5))
                     }
                     TextButton(onClick = onNavigateToDetail) {
-                        Text("BUSCAR", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("BUSCAR", color = Color.Gray)
                     }
                 }
             }
@@ -36,13 +51,16 @@ fun HomeScreen(onNavigateToDetail: () -> Unit) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .background(degradadoCielo)
                 .padding(paddingValues),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Text("Despejado", fontSize = 24.sp, fontWeight = FontWeight.Medium)
-            Text("32°C", fontSize = 80.sp, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Light)
-            Text("Hermosillo, Sonora", fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("📍 $nombreCiudad", fontSize = 24.sp, color = Color.White, fontWeight = FontWeight.Medium)
+            Spacer(modifier = Modifier.height(16.dp))
+            Text(temperatura, fontSize = 96.sp, color = Color.White, fontWeight = FontWeight.Light)
+            Spacer(modifier = Modifier.height(16.dp))
+            Text(estadoClima, fontSize = 22.sp, color = Color.White, fontWeight = FontWeight.Normal)
         }
     }
 }
